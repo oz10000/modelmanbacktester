@@ -1,6 +1,7 @@
 """
 Walk-Forward Optimization: ventanas deslizantes de entrenamiento y prueba.
 """
+
 import logging
 from typing import Any, Dict, Type
 
@@ -14,13 +15,16 @@ logger = logging.getLogger(__name__)
 
 
 class WalkForwardOptimizer:
-    def __init__(self, signal_class: Type[BaseSignal],
-                 param_grid: Dict[str, list] | None = None,
-                 backtest_engine: BacktestEngine | None = None,
-                 train_bars: int = 500,
-                 test_bars: int = 200,
-                 step_bars: int = 200,
-                 metric: str = "profit_factor"):
+    def __init__(
+        self,
+        signal_class: Type[BaseSignal],
+        param_grid: Dict[str, list] | None = None,
+        backtest_engine: BacktestEngine | None = None,
+        train_bars: int = 500,
+        test_bars: int = 200,
+        step_bars: int = 200,
+        metric: str = "profit_factor",
+    ):
         self.signal_class = signal_class
         self.param_grid = param_grid
         self.engine = backtest_engine or BacktestEngine()
@@ -58,22 +62,29 @@ class WalkForwardOptimizer:
             sig_series = signal.generate_series(test_df)
             test_res = self.engine.run(test_df, sig_series, holding_bars)
 
-            windows.append({
-                "train_start": int(train_df["ts"].iloc[0]),
-                "train_end": int(train_df["ts"].iloc[-1]),
-                "test_start": int(test_df["ts"].iloc[0]),
-                "test_end": int(test_df["ts"].iloc[-1]),
-                "best_params": best_params,
-                "test_profit_factor": test_res.profit_factor,
-                "test_win_rate": test_res.win_rate,
-                "test_max_drawdown": test_res.max_drawdown,
-                "test_trades": test_res.total_trades,
-            })
+            windows.append(
+                {
+                    "train_start": int(train_df["ts"].iloc[0]),
+                    "train_end": int(train_df["ts"].iloc[-1]),
+                    "test_start": int(test_df["ts"].iloc[0]),
+                    "test_end": int(test_df["ts"].iloc[-1]),
+                    "best_params": best_params,
+                    "test_profit_factor": test_res.profit_factor,
+                    "test_win_rate": test_res.win_rate,
+                    "test_max_drawdown": test_res.max_drawdown,
+                    "test_trades": test_res.total_trades,
+                }
+            )
             start += self.step_bars
 
         if not windows:
-            return {"windows": [], "avg_profit_factor": 0.0, "avg_win_rate": 0.0,
-                    "avg_max_drawdown": 0.0, "total_trades": 0}
+            return {
+                "windows": [],
+                "avg_profit_factor": 0.0,
+                "avg_win_rate": 0.0,
+                "avg_max_drawdown": 0.0,
+                "total_trades": 0,
+            }
 
         return {
             "windows": windows,
