@@ -1,6 +1,7 @@
 """
 Punto de entrada del laboratorio cuantitativo.
 """
+
 import logging
 import sys
 from pathlib import Path
@@ -9,7 +10,7 @@ import yaml
 
 from downloader.downloader import HistoricalDownloader
 from storage.parquet_store import ParquetStore
-from statistics.metrics import StatisticalAnalyzer
+from stats.metrics import StatisticalAnalyzer          # <-- CAMBIO: statistics -> stats
 from report.comparison import ComparisonReport
 
 logging.basicConfig(
@@ -50,9 +51,11 @@ def run_analysis(config: dict) -> None:
             analyzer = StatisticalAnalyzer(df)
             report = analyzer.full_report()
             analyses[asset][tf] = report
-            logger.info("Stats %s %s: vol=%.4f, ATR=%.4f, señales/día=%.2f",
-                        asset, tf, report["volatility"], report["atr"],
-                        report["signals_per_day"])
+            logger.info(
+                "Stats %s %s: vol=%.4f, ATR=%.4f, señales/día=%.2f",
+                asset, tf, report["volatility"], report["atr"],
+                report["signals_per_day"],
+            )
 
     comparison = ComparisonReport(analyses)
     output = comparison.generate()
