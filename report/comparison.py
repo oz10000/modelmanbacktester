@@ -1,6 +1,9 @@
 """
 Informe comparativo entre activos y timeframes.
+Responde objetivamente a las preguntas de selección de activo
+basándose exclusivamente en las estadísticas calculadas.
 """
+
 import logging
 from typing import Any, Dict, List
 
@@ -9,6 +12,9 @@ logger = logging.getLogger(__name__)
 
 class ComparisonReport:
     def __init__(self, analyses: Dict[str, Dict[str, Any]]):
+        """
+        `analyses`: { "BTC-USDT": { "1m": <full_report>, ... }, ... }
+        """
         self.analyses = analyses
 
     def generate(self) -> str:
@@ -29,7 +35,9 @@ class ComparisonReport:
                 lines.append(f"   Break Even óptimo (LONG): {metrics['optimal_be_long']:.4f}")
                 lines.append(f"   Falsas rupturas: {metrics['false_breakouts']}")
                 lines.append(f"   Señales/día: {metrics['signals_per_day']:.2f}")
-                lines.append(f"   Duración media de impulsos: {metrics['avg_impulse_duration']:.2f} velas")
+                lines.append(
+                    f"   Duración media de impulsos: {metrics['avg_impulse_duration']:.2f} velas"
+                )
                 lines.append(f"   Horas más activas (UTC): {metrics['active_hours']}")
                 lines.append("")
 
@@ -73,8 +81,19 @@ class ComparisonReport:
             most_opps = max(ranking, key=lambda x: x[1]["signals_per_day"])
             lines.append(f"\nTimeframe {tf}:")
             lines.append(f"  • Mejor activo global: {best[0]}")
-            lines.append(f"  • Menos falsas rupturas: {least_noise[0]} ({least_noise[1]['false_breakouts']})")
-            lines.append(f"  • Break Even más eficiente: {best_be[0]} (ratio {best_be[1]['optimal_be_long']:.2f})")
-            lines.append(f"  • Más oportunidades/día: {most_opps[0]} ({most_opps[1]['signals_per_day']:.2f})")
-        lines.append("\nNota: conclusiones basadas exclusivamente en estadísticas históricas.")
+            lines.append(
+                f"  • Menos falsas rupturas: {least_noise[0]} "
+                f"({least_noise[1]['false_breakouts']})"
+            )
+            lines.append(
+                f"  • Break Even más eficiente: {best_be[0]} "
+                f"(ratio {best_be[1]['optimal_be_long']:.2f})"
+            )
+            lines.append(
+                f"  • Más oportunidades/día: {most_opps[0]} "
+                f"({most_opps[1]['signals_per_day']:.2f})"
+            )
+        lines.append(
+            "\nNota: conclusiones basadas exclusivamente en estadísticas históricas."
+        )
         return "\n".join(lines)
