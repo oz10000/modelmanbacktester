@@ -1,15 +1,19 @@
 """
 Filtro institucional inicial: volumen relativo y volatilidad controlada.
 """
+
 import numpy as np
 import pandas as pd
 
 
 class InstitutionalFilter:
-    def __init__(self, volume_lookback: int = 20,
-                 volatility_lookback: int = 20,
-                 min_volume_percentile: float = 0.3,
-                 max_volatility_percentile: float = 0.8):
+    def __init__(
+        self,
+        volume_lookback: int = 20,
+        volatility_lookback: int = 20,
+        min_volume_percentile: float = 0.3,
+        max_volatility_percentile: float = 0.8,
+    ):
         self.volume_lookback = volume_lookback
         self.volatility_lookback = volatility_lookback
         self.min_volume_percentile = min_volume_percentile
@@ -26,6 +30,7 @@ class InstitutionalFilter:
         vol_min = vol_z.quantile(self.min_volume_percentile)
         volume_ok = vol_z >= vol_min
         volatility_ok = volatility <= volatility.rolling(
-            self.volatility_lookback).quantile(self.max_volatility_percentile)
+            self.volatility_lookback
+        ).quantile(self.max_volatility_percentile)
 
         return (volume_ok & volatility_ok).fillna(False)
