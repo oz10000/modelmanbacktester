@@ -31,7 +31,7 @@ import streamlit as st
 # --- Importaciones de los módulos EXISTENTES (sin copiar lógica) ---
 from downloader.downloader import HistoricalDownloader
 from storage.parquet_store import ParquetStore
-from statistics.metrics import StatisticalAnalyzer
+from stats.metrics import StatisticalAnalyzer          # <-- CAMBIO: statistics -> stats
 from backtester.engine import BacktestEngine
 from signals.signal_a import Signal_A
 from signals.signal_b import Signal_B
